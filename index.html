@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="التوامان" />
+  <title>التوامان | الحسابات والكاشير والصيانة</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: { fontFamily: { cairo: ['Cairo', 'sans-serif'] } },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
+    <div class="w-full max-w-md bg-slate-900/90 border border-blue-800/50 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <img src="icon-192.png" alt="التوامان" class="w-16 h-16 mx-auto rounded-2xl shadow-lg" />
+        <h1 class="text-2xl font-extrabold mt-2">التوامان — Al-Tawaman</h1>
+        <p class="text-xs text-blue-200">الحسابات المتكاملة • الكاشير • الصيانة • التخريط • الخزينة</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-blue-200 mb-1">اسم المستخدم</label>
+          <input id="loginUsername" type="text" required placeholder="moamen" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-200 mb-1">كلمة المرور</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="loginErrorMsg" class="hidden text-xs text-rose-400 font-bold text-center"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg transition">
+          تسجيل الدخول للنظام
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="quickAdminFillBtn" class="py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30">
+            مدير (moamen)
+          </button>
+          <button type="button" id="quickStaffFillBtn" class="py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold hover:bg-cyan-500/30">
+            موظف (staff)
+          </button>
+        </div>
+        <button type="button" id="resetDefaultAccountsBtn" class="w-full py-1.5 text-[11px] text-slate-400 hover:text-white underline">
+          إصلاح / إعادة ضبط حسابات الدخول الافتراضية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="mainAppWrapper" class="hidden min-h-screen flex flex-col">
+    <header class="no-print sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="menuToggleBtn" class="lg:hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">☰</button>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+              <img src="icon-192.png" alt="" class="w-6 h-6 rounded-md" /> التوامان
+            </h1>
+            <span id="currentUserBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="installAppBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950">
+              📲 تنزيل التطبيق
+            </button>
+            <select id="activeBranchSelect" class="bg-slate-800 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none"></select>
+            <button id="toggleNetworkBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">
+              <span id="networkStatusText">● أونلاين</span>
+            </button>
+            <button id="syncBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">
+              مزامنة (<span id="pendingSyncCount">0</span>)
+            </button>
+            <button id="exportBackupBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-600 text-white">⬇ نسخة</button>
+            <button id="themeToggleBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">🌓</button>
+            <button id="logoutBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">خروج</button>
+          </div>
+        </div>
+
+        <!-- شريط الحضور والانصراف الدائم لأي موظف أو مدير -->
+        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold text-slate-300">الدوام:</span>
+            <span id="headerAttendanceStatus" class="font-extrabold text-amber-300">لم يتم تسجيل الحضور بعد</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="headerCheckInBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✅ تسجيل حضور</button>
+            <button id="headerCheckOutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">🚪 تسجيل خروج</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col lg:flex-row gap-4 p-3 sm:p-4">
+      <aside id="sidebarNav" class="no-print hidden lg:block w-full lg:w-64 shrink-0 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-3 self-start">
+        <nav class="space-y-1">
+          <button data-tab="dashboard" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm bg-blue-600 text-white">01. لوحة التحكم والخزينة</button>
+          <button data-tab="pos" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">02. نقطة البيع (POS)</button>
+          <button data-tab="maintenance" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">03. الصيانة ونسب الفنيين</button>
+          <button data-tab="scrap" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">04. بيع وشراء التخريط</button>
+          <button data-tab="expenses" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">05. المصروفات اليومية</button>
+          <button data-tab="accounting" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">06. الأرباح والخسائر (P&L)</button>
+          <button data-tab="inventory" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">07. المخزون والأصناف</button>
+          <button data-tab="stocktake" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">08. جرد كل فرع ومخزن</button>
+          <button data-tab="shortages" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">09. ملاحظات النواقص</button>
+          <button data-tab="priceref" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">10. مرجع الأسعار السريع</button>
+          <button data-tab="suppliers" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">11. الموردين والمشتريات</button>
+          <button data-tab="customers" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">12. العملاء وأرقام جوجل</button>
+          <button data-tab="invoices" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">13. الفواتير والإيصالات</button>
+          <button data-tab="social" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">14. السوشيال والمتجر</button>
+          <button data-tab="staff" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">15. الموظفين وعجز التأخير</button>
+          <button data-tab="settings" data-admin-only="true" class="nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">16. الفروع والمخازن وQR</button>
+        </nav>
+      </aside>
+
+      <main class="flex-1 space-y-6">
+        <!-- 01. لوحة التحكم + خانة الفتح عبر المتصفح أو تنزيل التطبيق -->
+        <section id="tab-dashboard" class="tab-section space-y-4">
+          <div class="bg-gradient-to-l from-blue-900 to-slate-900 text-white rounded-2xl p-5 shadow flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <p class="text-xs text-blue-200 mb-1">مرحباً <span id="dashUserName" class="font-bold"></span> • <span id="dashBranchLabel">كل الفروع والمخازن</span></p>
+              <h2 class="text-xl sm:text-2xl font-extrabold">ملخص الخزينة والحسابات اليومية</h2>
+            </div>
+
+            <div class="bg-slate-950/60 border border-blue-700/50 rounded-2xl p-3 space-y-2 max-w-md">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-blue-200 font-bold">وضع التشغيل الحالي:</span>
+                <span id="appModeBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">متصفح ويب</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="cardInstallPwaBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold">
+                  📲 تنزيله كتطبيق على الخلفية
+                </button>
+                <button id="copyBrowserLinkBtn" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">
+                  🌐 نسخ رابط المتصفح
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">رصيد الخزينة / الدرج الفعلي</p>
+              <p id="statCashDrawer" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">إجمالي المبيعات</p>
+              <p id="statTotalSales" class="text-2xl font-extrabold text-blue-600 mt-1">0 ج.م</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">أجهزة الصيانة الجارية</p>
+              <p id="statActiveMaintCount" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">إجمالي المصروفات</p>
+              <p id="statTotalExpenses" class="text-2xl font-extrabold text-rose-600 mt-1">0 ج.م</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="text-base font-extrabold">سجل الحضور والانصراف وعجز التأخير</h3>
+            <div id="attendanceLogsList" class="space-y-2 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 02. نقطة البيع (POS) مع اختيار فئة التسعير (قطاعي / قطاعي مميز / جملة / جملة الجملة / علينا) -->
+        <section id="tab-pos" class="tab-section hidden space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="posSearchInput" type="text" placeholder="ابحث بالاسم أو الباركود..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <select id="posPriceTierSelect" class="px-3 py-2.5 rounded-xl border border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 text-xs font-extrabold">
+                  <option value="retail">سعر قطاعي</option>
+                  <option value="specialRetail">سعر قطاعي مميز</option>
+                  <option value="wholesale">سعر جملة</option>
+                  <option value="superWholesale">سعر جملة الجملة</option>
+                  <option value="cost">سعر علينا (التكلفة)</option>
+                </select>
+                <button id="posScanCameraBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">📷 باركود</button>
+              </div>
+
+              <div id="posCameraBox" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold">مسح الباركود بالكاميرا</span>
+                  <button id="closePosCameraBtn" type="button" class="text-xs font-bold text-rose-600">إغلاق</button>
+                </div>
+                <video id="posVideoPreview" class="w-full max-h-52 rounded-lg bg-black object-cover" autoplay playsinline></video>
+                <div class="flex gap-2">
+                  <input id="manualBarcodeTestInput" type="text" placeholder="أدخل كود الباركود..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs" />
+                  <button id="applyBarcodeBtn" type="button" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">بحث/إضافة</button>
+                </div>
+              </div>
+
+              <div id="posProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 self-start">
+              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 class="font-extrabold text-base">سلة الفاتورة</h3>
+                <button id="clearCartBtn" type="button" class="text-xs text-rose-600 font-bold">تفريغ</button>
+              </div>
+              <div id="cartItemsList" class="space-y-2 max-h-52 overflow-y-auto text-sm"></div>
+              <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <input id="invCustomerName" type="text" placeholder="اسم العميل" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input id="invCustomerPhone" type="text" placeholder="رقم هاتف العميل (واتساب / جوجل)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input id="invCustomerAddress" type="text" placeholder="العنوان" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <textarea id="invNotes" rows="2" placeholder="ملاحظات الفاتورة..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"></textarea>
+              </div>
+              <div class="space-y-2">
+                <label class="block text-xs font-bold">وسيلة الدفع</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-pay="كاش" class="pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">كاش</button>
+                  <button type="button" data-pay="فيزا / شبكة" class="pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">فيزا</button>
+                  <button type="button" data-pay="إنستاباي" class="pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">إنستاباي</button>
+                  <button type="button" data-pay="محفظة إلكترونية" class="pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">محفظة</button>
+                  <button type="button" data-pay="آجل" class="pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">آجل</button>
+                </div>
+                <div id="paymentQrBox" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center space-y-1.5">
+                  <p id="paymentQrTitle" class="text-xs font-extrabold text-blue-600 dark:text-blue-300"></p>
+                  <div id="paymentQrCanvas" class="flex justify-center"></div>
+                  <p id="paymentQrAccountInfo" class="text-[11px] text-slate-500 break-all"></p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-base font-extrabold">
+                  <span>الإجمالي:</span>
+                  <span id="cartTotalAmount" class="text-emerald-600">0.00 ج.م</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="checkoutPrintBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">إتمام وطباعة</button>
+                  <button id="checkoutWhatsappBtn" type="button" class="py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-extrabold">إتمام وواتساب</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. الصيانة -->
+        <section id="tab-maintenance" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-extrabold">إضافة تذكرة صيانة جديدة</h3>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 font-bold">🔒 تكلفة القطعة ونسبة الفني والربح مخفية تلقائياً عن فاتورة وواتساب العميل</span>
+            </div>
+            <form id="maintenanceForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input id="maintCustomerName" type="text" required placeholder="اسم العميل *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintCustomerPhone" type="text" required placeholder="رقم هاتف العميل (واتساب) *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintDeviceDetails" type="text" required placeholder="تفاصيل الجهاز والعطل *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+
+              <input id="maintTechName" type="text" required placeholder="اسم الفني *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintTechPercent" type="number" step="0.5" min="0" max="100" value="30" placeholder="نسبة الفني % (سري للإدارة)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <select id="maintStage" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+                <option value="تم الاستلام">1. تم الاستلام</option>
+                <option value="قيد الفحص والصيانة">2. قيد الفحص والصيانة</option>
+                <option value="بانتظار قطعة غيار">3. بانتظار قطعة غيار</option>
+                <option value="جاهز للتسليم">4. جاهز للتسليم</option>
+                <option value="تم التسليم للعميل">5. تم التسليم للعميل</option>
+              </select>
+
+              <input id="maintPartName" type="text" placeholder="اسم قطعة الغيار (داخلي)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintPartSource" type="text" placeholder="قطعة الغيار منين؟ (سري)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintPartCost" type="number" step="0.01" min="0" value="0" placeholder="تكلفة قطعة الغيار بكام؟ (سري)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+
+              <input id="maintServiceFee" type="number" step="0.01" min="0" value="0" placeholder="المبلغ الإجمالي المطلوب من العميل (ج.م) *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="maintNotes" type="text" placeholder="ملاحظات للعميل على الإيصال..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+
+              <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">+ تسجيل تذكرة صيانة</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h4 class="text-sm font-extrabold text-blue-600">ملخص مستحقات ونسب الفنيين (حساب داخلي)</h4>
+            <div id="techCommissionsSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+          </div>
+
+          <div id="maintenanceTicketsList" class="space-y-3"></div>
+        </section>
+
+        <!-- 04. بيع وشراء التخريط -->
+        <section id="tab-scrap" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">بيع وشراء التخريط</h3>
+            <form id="scrapForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <select id="scrapType" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+                <option value="شراء تخريط">شراء تخريط (خارج من الدرج)</option>
+                <option value="بيع تخريط">بيع تخريط (داخل للدرج)</option>
+              </select>
+              <input id="scrapItem" type="text" required placeholder="وصف التخريط *" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="scrapParty" type="text" placeholder="اسم العميل / التاجر" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="scrapAmount" type="number" step="0.01" min="0" required placeholder="المبلغ (ج.م) *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="scrapNote" type="text" placeholder="ملاحظات الوزن أو الحالة..." class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="sm:col-span-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-extrabold">+ حفظ عملية التخريط</button>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">إجمالي بيع التخريط</p>
+              <p id="scrapSalesTotal" class="text-xl font-extrabold text-emerald-600 mt-1">0.00 ج.م</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">إجمالي شراء التخريط</p>
+              <p id="scrapBuysTotal" class="text-xl font-extrabold text-rose-600 mt-1">0.00 ج.م</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <p class="text-xs text-slate-500 font-bold">صافي التخريط</p>
+              <p id="scrapNetTotal" class="text-xl font-extrabold text-blue-600 mt-1">0.00 ج.م</p>
+            </div>
+          </div>
+
+          <div id="scrapLogsList" class="space-y-2"></div>
+        </section>
+
+        <!-- 05. المصروفات اليومية -->
+        <section id="tab-expenses" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">المصروفات اليومية والتشغيلية (تُخصم من الدرج والأرباح)</h3>
+            <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="expCategory" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+                <option value="نثريات وضيافة">نثريات وضيافة</option>
+                <option value="شحن وتوصيل">شحن وتوصيل</option>
+                <option value="كهرباء وإنترنت">كهرباء وإنترنت</option>
+                <option value="إيجار ومرافق">إيجار ومرافق</option>
+                <option value="سلفة موظف">سلفة موظف</option>
+                <option value="أخرى">مصروفات أخرى</option>
+              </select>
+              <input id="expTitle" type="text" required placeholder="بيان المصروف *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="expAmount" type="number" step="0.01" min="0" required placeholder="المبلغ (ج.م) *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">+ تسجيل مصروف</button>
+            </form>
+            <div id="expensesList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 06. كشف الأرباح والخسائر والخزينة -->
+        <section id="tab-accounting" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">قائمة الدخل وصافي الأرباح الحقيقية (P&L — للمدير فقط)</h3>
+            <div id="pnlSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- 07. المخزون والأصناف مع 5 أسعار + توزيع الكمية بكل فرع ومخزن -->
+        <section id="tab-inventory" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">إضافة منتج جديد بالأسعار الخمسة والكميات لكل فرع ومخزن</h3>
+            <form id="addProductForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <input id="prodBarcode" type="text" placeholder="الباركود" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input id="prodName" type="text" required placeholder="اسم المنتج *" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+
+              <!-- 5 أنواع أسعار: قطاعي، قطاعي مميز، جملة، جملة الجملة، علينا -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">سعر قطاعي *</label>
+                  <input id="prodRetailPrice" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-blue-600 mb-1">سعر قطاعي مميز</label>
+                  <input id="prodSpecialRetailPrice" type="number" step="0.01" min="0" placeholder="تلقائي (-5%)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-indigo-600 mb-1">سعر جملة</label>
+                  <input id="prodWholesalePrice" type="number" step="0.01" min="0" placeholder="تلقائي (-12%)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-purple-600 mb-1">سعر جملة الجملة</label>
+                  <input id="prodSuperWholesalePrice" type="number" step="0.01" min="0" placeholder="تلقائي (-18%)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-rose-600 mb-1">علينا (التكلفة)</label>
+                  <input id="prodCostPrice" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+                </div>
+              </div>
+
+              <!-- الكمية في كل فرع ومخزن -->
+              <div class="space-y-2">
+                <p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">الكمية في كل فرع ومخزن:</p>
+                <div id="newProductLocationInputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">+ حفظ المنتج بالأسعار والكميات</button>
+              </div>
+            </form>
+          </div>
+
+          
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-extrabold text-blue-700 dark:text-blue-400">🔄 تحويل أرصدة مباشر بين الفروع والمخازن</h3>
+              <span class="text-xs text-slate-500 font-bold">يخصم من المصدر ويضيف للوجهة فوراً مع سجل حركة</span>
+            </div>
+            <form id="stockTransferForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">الصنف *</label>
+                <select id="transferProductSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-rose-600 mb-1">من (فرع / مخزن) *</label>
+                <select id="transferFromSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-600 mb-1">إلى (فرع / مخزن) *</label>
+                <select id="transferToSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">الكمية المحولة *</label>
+                <input id="transferQtyInput" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">تنفيذ التحويل الآن</button>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                <p id="transferSourceStockHint" class="text-xs font-bold text-amber-600 dark:text-amber-400">الرصيد المتاح في المصدر: 0</p>
+                <input id="transferNoteInput" type="text" placeholder="ملاحظات التحويل (اختياري)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+              </div>
+            </form>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="text-xs font-extrabold text-slate-600 dark:text-slate-300">سجل تحويلات الأرصدة الحديثة</h4>
+              <div id="stockTransfersLogList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500">
+                  <th class="py-2 px-2">الصنف / باركود</th>
+                  <th class="py-2 px-2">قطاعي</th>
+                  <th class="py-2 px-2">قطاعي مميز</th>
+                  <th class="py-2 px-2">جملة</th>
+                  <th class="py-2 px-2">جملة الجملة</th>
+                  <th class="py-2 px-2">علينا</th>
+                  <th class="py-2 px-2">الكميات بالفروع والمخازن</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 08. جرد كل فرع ومخزن -->
+        <section id="tab-stocktake" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-extrabold">الجرد المستقل لكل فرع ومخزن</h3>
+              <select id="stocktakeBranchSelect" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold"></select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                    <th class="py-2 px-2">الصنف</th>
+                    <th class="py-2 px-2">رصيد النظام</th>
+                    <th class="py-2 px-2">الفعلي</th>
+                    <th class="py-2 px-2">الفرق</th>
+                  </tr>
+                </thead>
+                <tbody id="stocktakeTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div class="flex justify-end">
+              <button id="applyStocktakeBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">اعتماد تسوية الجرد</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 09. ملاحظات النواقص -->
+        <section id="tab-shortages" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">ملاحظات النواقص</h3>
+            <form id="shortageForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="shortageItemName" type="text" required placeholder="اسم الصنف الناقص..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="shortageQty" type="number" min="1" value="1" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <div class="flex gap-2">
+                <input id="shortageNote" type="text" placeholder="ملاحظة..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold">تسجيل</button>
+              </div>
+            </form>
+            <div id="shortagesList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 10. مرجع الأسعار السريع -->
+        <section id="tab-priceref" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">مرجع الأسعار السريع</h3>
+            <form id="priceRefForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="refItemName" type="text" required placeholder="اسم الصنف أو الخدمة *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="refItemPrice" type="number" step="0.01" min="0" required placeholder="السعر *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">+ إضافة</button>
+            </form>
+            <div id="priceRefList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- 11. الموردين والمشتريات -->
+        <section id="tab-suppliers" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">الموردين والمشتريات</h3>
+            <form id="supplierForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="supName" type="text" required placeholder="اسم المورد *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="supPhone" type="text" placeholder="الهاتف" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="supBalance" type="number" step="0.01" value="0" placeholder="الرصيد المستحق" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">+ إضافة مورد</button>
+            </form>
+            <div id="suppliersList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 12. العملاء وأرقام جوجل -->
+        <section id="tab-customers" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-extrabold">العملاء ونقل الأرقام إلى إيميل جوجل</h3>
+                <p class="text-xs text-slate-500">إيميل الأرقام: <strong id="displayContactsGoogleEmail" class="text-blue-600">غير محدد</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="exportGoogleCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📤 تصدير جوجل (CSV)</button>
+                <button id="exportVcardBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">📱 تصدير (.vcf)</button>
+              </div>
+            </div>
+            <form id="customerForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="custName" type="text" required placeholder="اسم العميل *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="custPhone" type="text" required placeholder="رقم الهاتف *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="custAddress" type="text" placeholder="العنوان" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">+ حفظ العميل</button>
+            </form>
+            <div id="customersList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 13. سجل الفواتير والإيصالات -->
+        <section id="tab-invoices" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="text-lg font-extrabold">سجل الفواتير والإيصالات (طباعة أو واتساب)</h3>
+            <div id="invoicesList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 14. ربط السوشيال ميديا والمتجر -->
+        <section id="tab-social" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">ربط المتجر الإلكتروني ومنصات السوشيال ميديا</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">رابط المتجر الإلكتروني (Store URL)</label>
+                <input id="socialStoreUrl" type="url" placeholder="https://tawam-store.pages.dev" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">رقم واتساب المتجر / المبيعات</label>
+                <input id="socialWhatsapp" type="text" placeholder="201000000000" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">رابط فيسبوك (Facebook)</label>
+                <input id="socialFacebook" type="url" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">رابط إنستغرام / تيك توك</label>
+                <input id="socialInstagram" type="url" placeholder="https://instagram.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="saveSocialLinksBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">حفظ روابط المتجر والسوشيال</button>
+              <button id="shareStoreWhatsappBtn" type="button" class="px-5 py-2.5 rounded-xl bg-green-600 text-white text-sm font-extrabold">مشاركة رابط المتجر عبر واتساب</button>
+            </div>
+            <div id="socialQuickLinksBox" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- 15. الموظفين وعجز التأخير -->
+        <section id="tab-staff" class="tab-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-extrabold">إضافة موظف أو مدير + حساب عجز التأخير</h3>
+            <form id="addUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="newUserFullName" type="text" required placeholder="الاسم الكامل *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="newUserUsername" type="text" required placeholder="اسم المستخدم *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="newUserPassword" type="text" required placeholder="كلمة المرور *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <select id="newUserRole" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+                <option value="staff">موظف (ممنوع من الجرد)</option>
+                <option value="admin">مدير (صلاحيات كاملة)</option>
+              </select>
+              <input id="newUserSalary" type="number" min="0" value="3500" placeholder="الراتب الأساسي" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="newUserShiftStart" type="time" value="09:00" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="newUserPenaltyPerMin" type="number" step="0.5" min="0" value="2" placeholder="خصم دقيقة التأخير" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-extrabold">+ حفظ الحساب</button>
+            </form>
+            <div id="usersManageList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 16. الفروع والمخازن والإيميلات وQR -->
+        <section id="tab-settings" class="tab-section hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-blue-600 dark:text-blue-400">📧 إيميلات جوجل والنسخ الاحتياطي</h3>
+              <div>
+                <label class="block text-xs font-bold mb-1">إيميل تسجيل أرقام الهواتف (Google Contacts)</label>
+                <input id="contactsGoogleEmailInput" type="email" placeholder="contacts@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">إيميل السحابة والنسخ الاحتياطي</label>
+                <input id="backupCloudEmailInput" type="email" placeholder="backup@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <button id="saveEmailsSettingsBtn" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">حفظ الإيميلات</button>
+
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="settingsDownloadBackupBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">⬇ تحميل نسخة JSON</button>
+                <button id="sendBackupToEmailBtn" type="button" class="py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">✉️ إرسال لإيميل النسخ</button>
+                <label class="sm:col-span-2 block text-center py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold cursor-pointer">
+                  ⬆ استعادة بيانات من ملف JSON
+                  <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold">إضافة فرع أو مخزن + بيانات QR</h3>
+              <div class="flex gap-2">
+                <input id="newBranchNameInput" type="text" placeholder="مثال: فرع الدقي أو مخزن رئيسي..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <select id="newLocationTypeSelect" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                  <option value="فرع">فرع</option>
+                  <option value="مخزن">مخزن</option>
+                </select>
+                <button id="addBranchBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">إضافة</button>
+              </div>
+              <ul id="branchesManageList" class="space-y-1 text-xs"></ul>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <input id="instapayInfoInput" type="text" placeholder="حساب إنستاباي" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input id="walletInfoInput" type="text" placeholder="رقم المحفظة الإلكترونية" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <button id="savePaymentSettingsBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ بيانات QR</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- بطاقة الإيصال للطباعة -->
+        <section id="printableInvoiceCard" class="hidden bg-white text-slate-900 rounded-2xl p-6 border-2 border-dashed border-slate-400 max-w-md mx-auto space-y-3">
+          <div class="text-center border-b pb-2">
+            <h3 id="printHeaderTitle" class="text-lg font-extrabold">التوامان — إيصال</h3>
+            <p id="printInvMeta" class="text-xs text-slate-600"></p>
+          </div>
+          <div id="printInvCustomer" class="text-xs space-y-1"></div>
+          <div id="printInvItems" class="border-t border-b py-2 space-y-1 text-xs"></div>
+          <div class="flex justify-between font-extrabold text-sm">
+            <span>الإجمالي المطلوب:</span>
+            <span id="printInvTotal"></span>
+          </div>
+          <p id="printInvNotes" class="text-xs text-slate-700 bg-slate-100 p-2 rounded"></p>
+          <div class="no-print flex gap-2 pt-2">
+            <button onclick="window.print()" class="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">🖨️ طباعة الآن</button>
+            <button id="closePrintPreviewBtn" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">إغلاق</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // تسجيل الـ Service Worker (يعمل على https أو localhost) ليعمل التطبيق بدون إنترنت
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+
+    let deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        return;
+      }
+      alert('لتنزيل التطبيق على الشاشة الرئيسية:\n• على الآيفون (Safari): اضغط زر المشاركة ⬆ ثم "إضافة إلى الشاشة الرئيسية".\n• على أندرويد أو الكمبيوتر (Chrome / Edge): اضغط قائمة المتصفح ⋮ ثم "تثبيت التطبيق".');
+    }
+
+    document.getElementById('installAppBtn').addEventListener('click', triggerPwaInstall);
+    document.getElementById('cardInstallPwaBtn').addEventListener('click', triggerPwaInstall);
+    document.getElementById('copyBrowserLinkBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert('تم نسخ رابط الموقع لفتحه من أي متصفح:\n' + window.location.href);
+      } catch {
+        prompt('انسخ الرابط التالي لفتحه من أي متصفح:', window.location.href);
+      }
+    });
+
+    const STORAGE_KEY = 'tawam_pro_erp_v8';
+
+    const priceTierLabels = {
+      retail: 'قطاعي',
+      specialRetail: 'قطاعي مميز',
+      wholesale: 'جملة',
+      superWholesale: 'جملة الجملة',
+      cost: 'علينا',
+    };
+
+    const defaultUsers = [
+      { id: 'U-ADMIN', fullName: 'مؤمن (المدير العام)', username: 'moamen', password: 'moamen1997', role: 'admin', salary: 8000, shiftStart: '09:00', penaltyPerMin: 2 },
+      { id: 'U-STAFF-1', fullName: 'إسلام (كاشير)', username: 'staff', password: '1234', role: 'staff', salary: 3500, shiftStart: '09:00', penaltyPerMin: 2 },
+    ];
+
+    const defaultState = {
+      currentUserId: null,
+      isOnline: true,
+      pendingSync: 0,
+      activeTab: 'dashboard',
+      activeBranchId: 'ALL',
+      posPriceTier: 'retail',
+      paymentMethod: 'كاش',
+      emailSettings: { contactsGoogleEmail: '', backupCloudEmail: '' },
+      paymentSettings: { instapay: 'tawam@instapay', wallet: '01012345678' },
+      socialSettings: { storeUrl: 'https://tawam-store.pages.dev', whatsapp: '', facebook: '', instagram: '' },
+      users: structuredClone(defaultUsers),
+      attendanceLogs: [],
+      branches: [
+        { id: 'BR-1', name: 'الفرع الرئيسي', type: 'فرع' },
+        { id: 'BR-2', name: 'فرع الجملة', type: 'فرع' },
+        { id: 'WH-1', name: 'المخزن الرئيسي', type: 'مخزن' },
+      ],
+      products: [
+        {
+          id: 'P-1',
+          barcode: '6223001001',
+          name: 'شاحن سريع أصلي 25W',
+          prices: { retail: 290, specialRetail: 270, wholesale: 245, superWholesale: 225, cost: 180 },
+          stockByBranch: { 'BR-1': 15, 'BR-2': 30, 'WH-1': 85 },
+        },
+        {
+          id: 'P-2',
+          barcode: '6223001002',
+          name: 'سماعة لاسلكية بلوتوث',
+          prices: { retail: 490, specialRetail: 460, wholesale: 420, superWholesale: 390, cost: 320 },
+          stockByBranch: { 'BR-1': 8, 'BR-2': 14, 'WH-1': 50 },
+        },
+      ],
+      maintenanceTickets: [
+        {
+          id: 'MNT-101',
+          date: new Date().toLocaleString('ar-EG'),
+          customerName: 'محمد علي',
+          customerPhone: '01012345678',
+          deviceDetails: 'آيفون 13 — تغيير شاشة',
+          techName: 'محمود الفني',
+          techPercent: 30,
+          partName: 'شاشة OLED',
+          partSource: 'المخزن الرئيسي',
+          partCost: 1200,
+          serviceFee: 1800,
+          stage: 'جاهز للتسليم',
+          notes: 'تم اختبار الجهاز بنجاح',
+        },
+      ],
+      scrapLogs: [
+        { id: 'SCR-1', date: new Date().toLocaleString('ar-EG'), type: 'شراء تخريط', item: 'بوردات وهواتف قديمة', party: 'عميل خارجي', amount: 650, note: 'وزن 1.4 كجم' },
+      ],
+      expenses: [
+        { id: 'EXP-1', date: new Date().toLocaleString('ar-EG'), category: 'نثريات وضيافة', title: 'ضيافة ومشروبات للمحل', amount: 85 },
+      ],
+      cart: [],
+      invoices: [],
+      shortages: [{ id: 'SH-1', itemName: 'كابل تايب سي 2 متر', qty: 3, note: 'طلب عميل', status: 'قيد الطلب' }],
+      priceRefs: [{ id: 'PR-1', itemName: 'صيانة سريعة خارج الجرد', price: 100 }],
+      suppliers: [{ id: 'SUP-1', name: 'شركة النور للتوزيع', phone: '01000000011', balance: 2500 }],
+      customers: [{ id: 'CUST-1', name: 'أحمد محمود', phone: '01011223344', address: 'المعمورة' }],
+      stockTransfers: [],
+    };
+
+    let state = loadState();
+
+    function normalizeProduct(p) {
+      const retail = Number(p.prices?.retail ?? p.price ?? 0);
+      const cost = Number(p.prices?.cost ?? p.cost ?? 0);
+      return {
+        ...p,
+        prices: {
+          retail,
+          specialRetail: Number(p.prices?.specialRetail ?? (retail * 0.95).toFixed(2)),
+          wholesale: Number(p.prices?.wholesale ?? (retail * 0.88).toFixed(2)),
+          superWholesale: Number(p.prices?.superWholesale ?? (retail * 0.82).toFixed(2)),
+          cost,
+        },
+        stockByBranch: p.stockByBranch || { 'BR-1': Number(p.qty || 0) },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const merged = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        if (!Array.isArray(merged.users) || !merged.users.some((u) => u.username === 'moamen')) {
+          merged.users = structuredClone(defaultUsers);
+        }
+        merged.products = (merged.products || []).map(normalizeProduct);
+        return merged;
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState(markPending = false) {
+      if (markPending && !state.isOnline) state.pendingSync += 1;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function updateTransferSourceHint() {
+      const prodId = document.getElementById('transferProductSelect').value;
+      const fromId = document.getElementById('transferFromSelect').value;
+      const hintEl = document.getElementById('transferSourceStockHint');
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod || !fromId) {
+        hintEl.textContent = 'الرصيد المتاح في المصدر: 0';
+        return;
+      }
+      const avail = Number(prod.stockByBranch?.[fromId] || 0);
+      hintEl.textContent = `الرصيد المتاح في (${getBranchName(fromId)}): ${avail} وحدة`;
+    }
+
+    function renderStockTransfers() {
+      const prodSel = document.getElementById('transferProductSelect');
+      const fromSel = document.getElementById('transferFromSelect');
+      const toSel = document.getElementById('transferToSelect');
+      if (!prodSel || !fromSel || !toSel) return;
+
+      const prevProd = prodSel.value;
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+
+      prodSel.innerHTML = state.products.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      const locOptions = state.branches.map((b) => `<option value="${b.id}">${b.name} (${b.type || 'فرع'})</option>`).join('');
+      fromSel.innerHTML = locOptions;
+      toSel.innerHTML = locOptions;
+
+      if (prevProd && state.products.some((p) => p.id === prevProd)) prodSel.value = prevProd;
+      if (prevFrom && state.branches.some((b) => b.id === prevFrom)) fromSel.value = prevFrom;
+      if (prevTo && state.branches.some((b) => b.id === prevTo)) {
+        toSel.value = prevTo;
+      } else if (state.branches.length > 1) {
+        toSel.value = state.branches.find((b) => b.id !== fromSel.value)?.id || state.branches[1].id;
+      }
+
+      updateTransferSourceHint();
+
+      const logEl = document.getElementById('stockTransfersLogList');
+      const logs = state.stockTransfers || [];
+      logEl.innerHTML = logs.length
+        ? logs.map((tr) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <strong>${tr.productName}</strong> — <span class="text-emerald-600 font-extrabold">(${tr.qty} وحدة)</span>
+              <span class="text-slate-600 dark:text-slate-300">من <strong>${tr.fromName}</strong> إلى <strong>${tr.toName}</strong></span>
+              ${tr.note ? `<span class="text-slate-400">• ${tr.note}</span>` : ''}
+            </div>
+            <span class="text-[11px] text-slate-400">${tr.date}</span>
+          </div>
+        `).join('')
+        : `<p class="text-slate-400">لا توجد تحويلات أرصدة مسجلة بعد.</p>`;
+    }
+
+    document.getElementById('transferProductSelect')?.addEventListener('change', updateTransferSourceHint);
+    document.getElementById('transferFromSelect')?.addEventListener('change', updateTransferSourceHint);
+
+    document.getElementById('stockTransferForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return alert('التحويل المباشر للأرصدة متاح للمدير فقط.');
+      const prodId = document.getElementById('transferProductSelect').value;
+      const fromId = document.getElementById('transferFromSelect').value;
+      const toId = document.getElementById('transferToSelect').value;
+      const qty = Number(document.getElementById('transferQtyInput').value || 0);
+      const note = document.getElementById('transferNoteInput').value.trim();
+
+      if (!prodId || !fromId || !toId) return alert('اختر الصنف والفرع/المخزن المصدر والوجهة.');
+      if (fromId === toId) return alert('يجب أن يكون المصدر مختلفاً عن الوجهة.');
+      if (!Number.isFinite(qty) || qty <= 0) return alert('أدخل كمية صحيحة أكبر من صفر.');
+
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return alert('الصنف غير موجود.');
+      if (!prod.stockByBranch) prod.stockByBranch = {};
+
+      const currentSourceQty = Number(prod.stockByBranch[fromId] || 0);
+      if (qty > currentSourceQty) {
+        return alert(`الكمية المطلوبة (${qty}) أكبر من الرصيد المتاح في ${getBranchName(fromId)} (${currentSourceQty}).`);
+      }
+
+      prod.stockByBranch[fromId] = currentSourceQty - qty;
+      prod.stockByBranch[toId] = Number(prod.stockByBranch[toId] || 0) + qty;
+
+      if (!Array.isArray(state.stockTransfers)) state.stockTransfers = [];
+      state.stockTransfers.unshift({
+        id: `TRF-${Date.now().toString().slice(-5)}`,
+        date: new Date().toLocaleString('ar-EG'),
+        productId: prod.id,
+        productName: prod.name,
+        fromId,
+        fromName: getBranchName(fromId),
+        toId,
+        toName: getBranchName(toId),
+        qty,
+        note,
+      });
+
+      document.getElementById('transferQtyInput').value = '1';
+      document.getElementById('transferNoteInput').value = '';
+      saveState(true);
+      alert(`تم تحويل ${qty} وحدة من (${prod.name}) من ${getBranchName(fromId)} إلى ${getBranchName(toId)}.`);
+    });
+
+    function getCurrentUser() { return state.users.find((u) => u.id === state.currentUserId) || null; }
+    function isAdmin() { return getCurrentUser()?.role === 'admin'; }
+    function getTodayDateKey() { return new Date().toISOString().slice(0, 10); }
+
+    function getBranchName(id) {
+      if (id === 'ALL') return 'كل الفروع والمخازن';
+      const loc = state.branches.find((b) => b.id === id);
+      if (!loc) return id;
+      return loc.type ? `${loc.name} (${loc.type})` : loc.name;
+    }
+
+    function getProductStock(product, branchId) {
+      if (!product.stockByBranch) product.stockByBranch = {};
+      if (branchId === 'ALL') return Object.values(product.stockByBranch).reduce((s, n) => s + Number(n || 0), 0);
+      return Number(product.stockByBranch[branchId] || 0);
+    }
+
+    function getProductPriceByTier(product, tier = state.posPriceTier) {
+      const p = normalizeProduct(product).prices;
+      return Number(p[tier] ?? p.retail ?? 0);
+    }
+
+    document.getElementById('quickAdminFillBtn').addEventListener('click', () => {
+      document.getElementById('loginUsername').value = 'moamen';
+      document.getElementById('loginPassword').value = 'moamen1997';
+    });
+    document.getElementById('quickStaffFillBtn').addEventListener('click', () => {
+      document.getElementById('loginUsername').value = 'staff';
+      document.getElementById('loginPassword').value = '1234';
+    });
+    document.getElementById('resetDefaultAccountsBtn').addEventListener('click', () => {
+      state.users = structuredClone(defaultUsers);
+      state.currentUserId = null;
+      saveState(false);
+      document.getElementById('loginUsername').value = 'moamen';
+      document.getElementById('loginPassword').value = 'moamen1997';
+      alert('تمت إعادة ضبط الحسابات الافتراضية (moamen / moamen1997).');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uName = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const uPass = document.getElementById('loginPassword').value.trim();
+      const user = state.users.find((u) => u.username.toLowerCase() === uName && u.password === uPass);
+      const errEl = document.getElementById('loginErrorMsg');
+      if (!user) {
+        errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      state.currentUserId = user.id;
+      state.activeTab = 'dashboard';
+      saveState(false);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.currentUserId = null;
+      saveState(false);
+    });
+
+    document.getElementById('headerCheckInBtn').addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const today = getTodayDateKey();
+      const existing = state.attendanceLogs.find((l) => l.userId === user.id && l.date === today);
+      if (existing) return alert(`تم تسجيل حضورك اليوم مسبقاً الساعة ${existing.checkInTime}`);
+
+      const now = new Date();
+      const [sh, sm] = (user.shiftStart || '09:00').split(':').map(Number);
+      const shiftDate = new Date(now);
+      shiftDate.setHours(sh || 9, sm || 0, 0, 0);
+
+      const lateMinutes = Math.max(0, Math.floor((now - shiftDate) / 60000));
+      const penaltyAmount = Number((lateMinutes * Number(user.penaltyPerMin || 0)).toFixed(2));
+
+      state.attendanceLogs.unshift({
+        id: `ATT-${Date.now()}`,
+        userId: user.id,
+        userName: user.fullName,
+        date: today,
+        checkInTime: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        checkOutTime: null,
+        lateMinutes,
+        penaltyAmount,
+      });
+      saveState(true);
+      alert(lateMinutes > 0 ? `تم تسجيل حضورك. تأخير ${lateMinutes} دقيقة — عجز التأخير: ${penaltyAmount} ج.م` : 'تم تسجيل حضورك في الموعد.');
+    });
+
+    document.getElementById('headerCheckOutBtn').addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const log = state.attendanceLogs.find((l) => l.userId === user.id && l.date === getTodayDateKey());
+      if (!log) return alert('اضغط "تسجيل حضور" أولاً.');
+      if (log.checkOutTime) return alert(`تم تسجيل خروجك الساعة ${log.checkOutTime}`);
+      log.checkOutTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      saveState(true);
+      alert(`تم تسجيل خروجك الساعة ${log.checkOutTime}`);
+    });
+
+    function switchTab(tabId) {
+      const adminOnly = ['accounting', 'inventory', 'stocktake', 'suppliers', 'staff', 'settings'];
+      if (adminOnly.includes(tabId) && !isAdmin()) return alert('هذا القسم متاح للمدير فقط.');
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.className = btn.dataset.tab === tabId
+          ? 'nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm bg-blue-600 text-white'
+          : 'nav-btn w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+      if (window.innerWidth < 1024) document.getElementById('sidebarNav').classList.add('hidden');
+      renderAll();
+    }
+
+    function calculateFinancialSummary() {
+      const totalSales = state.invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const cashSales = state.invoices.filter((i) => i.paymentMethod === 'كاش').reduce((s, i) => s + Number(i.total || 0), 0);
+
+      const totalMaintRevenue = state.maintenanceTickets.reduce((s, t) => s + Number(t.serviceFee || 0), 0);
+      const totalMaintPartsCost = state.maintenanceTickets.reduce((s, t) => s + Number(t.partCost || 0), 0);
+      const totalTechCommissions = state.maintenanceTickets.reduce((s, t) => {
+        const labor = Math.max(0, Number(t.serviceFee || 0) - Number(t.partCost || 0));
+        return s + (labor * Number(t.techPercent || 0)) / 100;
+      }, 0);
+      const netMaintProfit = totalMaintRevenue - totalMaintPartsCost - totalTechCommissions;
+
+      const scrapSales = state.scrapLogs.filter((x) => x.type === 'بيع تخريط').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const scrapBuys = state.scrapLogs.filter((x) => x.type === 'شراء تخريط').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const netScrap = scrapSales - scrapBuys;
+
+      const totalExpenses = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const cashDrawer = cashSales + totalMaintRevenue + scrapSales - scrapBuys - totalExpenses;
+      const netBusinessProfit = totalSales + netMaintProfit + netScrap - totalExpenses;
+
+      return { totalSales, cashSales, totalMaintRevenue, totalMaintPartsCost, totalTechCommissions, netMaintProfit, scrapSales, scrapBuys, netScrap, totalExpenses, cashDrawer, netBusinessProfit };
+    }
+
+    function renderAll() {
+      const user = getCurrentUser();
+      if (!user) {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainAppWrapper').classList.add('hidden');
+        return;
+      }
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainAppWrapper').classList.remove('hidden');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      document.getElementById('appModeBadge').textContent = isStandalone ? 'تطبيق مثبّت (Standalone)' : 'متصفح ويب';
+
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => el.classList.toggle('hidden', !isAdmin()));
+      document.getElementById('currentUserBadge').textContent = `${user.role === 'admin' ? 'مدير' : 'موظف'}: ${user.fullName}`;
+      document.getElementById('dashUserName').textContent = user.fullName;
+
+      const todayLog = state.attendanceLogs.find((l) => l.userId === user.id && l.date === getTodayDateKey());
+      const attEl = document.getElementById('headerAttendanceStatus');
+      if (!todayLog) {
+        attEl.textContent = `لم يتم تسجيل الحضور بعد (الموعد ${user.shiftStart || '09:00'})`;
+        attEl.className = 'font-extrabold text-amber-300';
+      } else if (!todayLog.checkOutTime) {
+        attEl.textContent = `حاضر من ${todayLog.checkInTime} ${todayLog.lateMinutes > 0 ? `(عجز تأخير: ${todayLog.penaltyAmount} ج.م)` : '(في الموعد)'}`;
+        attEl.className = 'font-extrabold text-emerald-300';
+      } else {
+        attEl.textContent = `حضور ${todayLog.checkInTime} — خروج ${todayLog.checkOutTime}`;
+        attEl.className = 'font-extrabold text-cyan-300';
+      }
+
+      const bSel = document.getElementById('activeBranchSelect');
+      bSel.innerHTML = `<option value="ALL">كل الفروع والمخازن</option>` + state.branches.map((b) => `<option value="${b.id}">${b.name} (${b.type || 'فرع'})</option>`).join('');
+      bSel.value = state.activeBranchId;
+
+      const stSel = document.getElementById('stocktakeBranchSelect');
+      const curSt = stSel.value && stSel.value !== 'ALL' ? stSel.value : state.branches[0]?.id || 'BR-1';
+      stSel.innerHTML = state.branches.map((b) => `<option value="${b.id}">${b.name} (${b.type || 'فرع'})</option>`).join('');
+      stSel.value = curSt;
+
+      document.getElementById('posPriceTierSelect').value = state.posPriceTier || 'retail';
+
+      const netBtn = document.getElementById('toggleNetworkBtn');
+      netBtn.className = state.isOnline ? 'px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white';
+      document.getElementById('networkStatusText').textContent = state.isOnline ? '● أونلاين' : '○ أوفلاين';
+      document.getElementById('pendingSyncCount').textContent = state.pendingSync;
+
+      const fin = calculateFinancialSummary();
+      document.getElementById('dashBranchLabel').textContent = getBranchName(state.activeBranchId);
+      document.getElementById('statCashDrawer').textContent = `${fin.cashDrawer.toFixed(2)} ج.م`;
+      document.getElementById('statTotalSales').textContent = `${fin.totalSales.toFixed(2)} ج.م`;
+      document.getElementById('statActiveMaintCount').textContent = state.maintenanceTickets.filter((m) => m.stage !== 'تم التسليم للعميل').length;
+      document.getElementById('statTotalExpenses').textContent = `${fin.totalExpenses.toFixed(2)} ج.م`;
+
+      document.getElementById('attendanceLogsList').innerHTML = state.attendanceLogs.map((l) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 flex flex-wrap justify-between gap-2">
+          <span><strong>${l.userName}</strong> (${l.date}) — حضور: <strong>${l.checkInTime}</strong> | خروج: <strong>${l.checkOutTime || 'مستمر'}</strong></span>
+          <span class="${l.penaltyAmount > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}">${l.penaltyAmount > 0 ? `عجز تأخير: ${l.penaltyAmount} ج.م (${l.lateMinutes} د)` : 'بدون تأخير'}</span>
+        </div>
+      `).join('') || `<p class="text-slate-400">لا توجد سجلات حضور.</p>`;
+
+      renderPos();
+      renderMaintenance();
+      renderScrap();
+      renderExpenses();
+      renderAccounting(fin);
+      renderInventory();
+      renderStockTransfers();
+      renderStocktake();
+      renderShortages();
+      renderPriceRefs();
+      renderSuppliers();
+      renderCustomers();
+      renderInvoices();
+      renderSocial();
+      renderStaff();
+      renderSettings();
+    }
+
+    document.getElementById('maintenanceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ticket = {
+        id: `MNT-${Date.now().toString().slice(-5)}`,
+        date: new Date().toLocaleString('ar-EG'),
+        customerName: document.getElementById('maintCustomerName').value.trim(),
+        customerPhone: document.getElementById('maintCustomerPhone').value.trim(),
+        deviceDetails: document.getElementById('maintDeviceDetails').value.trim(),
+        techName: document.getElementById('maintTechName').value.trim(),
+        techPercent: Number(document.getElementById('maintTechPercent').value || 0),
+        partName: document.getElementById('maintPartName').value.trim() || 'لا توجد',
+        partSource: document.getElementById('maintPartSource').value.trim() || '-',
+        partCost: Number(document.getElementById('maintPartCost').value || 0),
+        serviceFee: Number(document.getElementById('maintServiceFee').value || 0),
+        stage: document.getElementById('maintStage').value,
+        notes: document.getElementById('maintNotes').value.trim(),
+      };
+      if (ticket.customerPhone && !state.customers.some((c) => c.phone === ticket.customerPhone)) {
+        state.customers.unshift({ id: `CUST-${Date.now()}`, name: ticket.customerName, phone: ticket.customerPhone, address: 'عميل صيانة' });
+      }
+      state.maintenanceTickets.unshift(ticket);
+      e.target.reset();
+      document.getElementById('maintTechPercent').value = 30;
+      document.getElementById('maintPartCost').value = 0;
+      document.getElementById('maintServiceFee').value = 0;
+      saveState(true);
+    });
+
+    function updateMaintenanceStage(id, newStage) {
+      const t = state.maintenanceTickets.find((x) => x.id === id);
+      if (t) { t.stage = newStage; saveState(true); }
+    }
+
+    function sendMaintenanceWhatsapp(id) {
+      const t = state.maintenanceTickets.find((x) => x.id === id);
+      if (!t) return;
+      const lines = [
+        `*التوامان — إيصال متابعة صيانة*`,
+        `*رقم التذكرة:* ${t.id}`,
+        `*العميل:* ${t.customerName}`,
+        `*الجهاز والعطل:* ${t.deviceDetails}`,
+        `*حالة الجهاز الآن:* ${t.stage}`,
+        `*الفني المختص:* ${t.techName}`,
+        `*الإجمالي المطلوب:* ${Number(t.serviceFee).toFixed(2)} ج.م`,
+        t.notes ? `*ملاحظات:* ${t.notes}` : '',
+      ].filter(Boolean);
+      const phone = (t.customerPhone || '').replace(/\D/g, '');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}` : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function printMaintenanceReceipt(id) {
+      const t = state.maintenanceTickets.find((x) => x.id === id);
+      if (!t) return;
+      const card = document.getElementById('printableInvoiceCard');
+      card.classList.remove('hidden');
+      document.getElementById('printHeaderTitle').textContent = 'التوامان — إيصال استلام / تسليم صيانة';
+      document.getElementById('printInvMeta').textContent = `تذكرة #${t.id} | ${t.date}`;
+      document.getElementById('printInvCustomer').innerHTML = `
+        <p><strong>العميل:</strong> ${t.customerName} (${t.customerPhone})</p>
+        <p><strong>الجهاز والعطل:</strong> ${t.deviceDetails}</p>
+        <p><strong>الحالة:</strong> ${t.stage}</p>
+        <p><strong>الفني المختص:</strong> ${t.techName}</p>
+      `;
+      document.getElementById('printInvItems').innerHTML = `
+        <div class="flex justify-between"><span>خدمات الصيانة وقطع الغيار المعتمدة</span><span>${Number(t.serviceFee).toFixed(2)} ج.م</span></div>
+      `;
+      document.getElementById('printInvTotal').textContent = `${Number(t.serviceFee).toFixed(2)} ج.م`;
+      document.getElementById('printInvNotes').textContent = t.notes ? `ملاحظات: ${t.notes}` : 'شكراً لثقتكم في التوامان';
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderMaintenance() {
+      const stages = ['تم الاستلام', 'قيد الفحص والصيانة', 'بانتظار قطعة غيار', 'جاهز للتسليم', 'تم التسليم للعميل'];
+
+      const techMap = {};
+      state.maintenanceTickets.forEach((t) => {
+        const labor = Math.max(0, Number(t.serviceFee || 0) - Number(t.partCost || 0));
+        const share = (labor * Number(t.techPercent || 0)) / 100;
+        if (!techMap[t.techName]) techMap[t.techName] = { count: 0, totalShare: 0 };
+        techMap[t.techName].count += 1;
+        techMap[t.techName].totalShare += share;
+      });
+      document.getElementById('techCommissionsSummary').innerHTML = Object.entries(techMap).map(([name, info]) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+          <span><strong>${name}</strong> (${info.count} جهاز)</span>
+          <span class="font-extrabold text-emerald-600">${info.totalShare.toFixed(2)} ج.م</span>
+        </div>
+      `).join('') || `<p class="text-slate-400">لا توجد بيانات فنيين بعد.</p>`;
+
+      document.getElementById('maintenanceTicketsList').innerHTML = state.maintenanceTickets.map((t) => {
+        const laborFee = Math.max(0, Number(t.serviceFee || 0) - Number(t.partCost || 0));
+        const techShare = (laborFee * Number(t.techPercent || 0)) / 100;
+        const shopNetProfit = laborFee - techShare;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+              <div><span class="font-extrabold text-sm text-blue-600">#${t.id}</span> — <strong class="text-sm">${t.customerName}</strong> (${t.customerPhone})<p class="text-slate-500 mt-0.5">${t.date}</p></div>
+              <select onchange="updateMaintenanceStage('${t.id}', this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs">
+                ${stages.map((st) => `<option value="${st}" ${t.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <p><strong>الجهاز والتفاصيل:</strong> ${t.deviceDetails}</p>
+            ${isAdmin() ? `
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+                <p class="text-[11px] font-bold text-amber-600">🔒 تفاصيل داخلية (مخفية عن العميل):</p>
+                <p><strong>الفني:</strong> ${t.techName} • <strong>نسبته (${t.techPercent}%):</strong> <span class="text-blue-600 font-extrabold">${techShare.toFixed(2)} ج.م</span> • <strong>صافي ربح المحل:</strong> <span class="text-emerald-600 font-extrabold">${shopNetProfit.toFixed(2)} ج.م</span></p>
+                <p><strong>قطعة الغيار:</strong> ${t.partName} | <strong>منين:</strong> ${t.partSource} | <strong>بكام:</strong> <span class="text-rose-600 font-bold">${Number(t.partCost).toFixed(2)} ج.م</span></p>
+              </div>
+            ` : `<p><strong>الفني المختص:</strong> ${t.techName}</p>`}
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <span class="font-extrabold text-sm text-emerald-600">سعر العميل: ${Number(t.serviceFee).toFixed(2)} ج.م</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="printMaintenanceReceipt('${t.id}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold">🖨️ طباعة إيصال العميل</button>
+                <button type="button" onclick="sendMaintenanceWhatsapp('${t.id}')" class="px-3 py-1.5 rounded-lg bg-green-600 text-white font-bold">واتساب العميل</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || `<p class="text-sm text-slate-400">لا توجد تذاكر صيانة.</p>`;
+    }
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.expenses.unshift({
+        id: `EXP-${Date.now().toString().slice(-5)}`,
+        date: new Date().toLocaleString('ar-EG'),
+        category: document.getElementById('expCategory').value,
+        title: document.getElementById('expTitle').value.trim(),
+        amount: Number(document.getElementById('expAmount').value || 0),
+      });
+      e.target.reset();
+      saveState(true);
+    });
+
+    function renderExpenses() {
+      document.getElementById('expensesList').innerHTML = state.expenses.map((ex) => `
+        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 font-bold">${ex.category}</span>
+            <strong class="text-sm mr-1">${ex.title}</strong>
+            <p class="text-slate-500 mt-0.5">${ex.date}</p>
+          </div>
+          <span class="font-extrabold text-sm text-rose-600">-${Number(ex.amount).toFixed(2)} ج.م</span>
+        </div>
+      `).join('') || `<p class="text-xs text-slate-400">لا توجد مصروفات مسجلة.</p>`;
+    }
+
+    function renderAccounting(fin) {
+      const cards = [
+        { label: 'إجمالي مبيعات الكاشير', val: `${fin.totalSales.toFixed(2)} ج.م`, cls: 'text-blue-600' },
+        { label: 'إيرادات الصيانة المحصّلة', val: `${fin.totalMaintRevenue.toFixed(2)} ج.م`, cls: 'text-indigo-600' },
+        { label: 'تكلفة قطع الغيار + نسب الفنيين', val: `-${(fin.totalMaintPartsCost + fin.totalTechCommissions).toFixed(2)} ج.م`, cls: 'text-rose-600' },
+        { label: 'صافي ربح الصيانة للمحل', val: `${fin.netMaintProfit.toFixed(2)} ج.م`, cls: 'text-emerald-600' },
+        { label: 'صافي التخريط (بيع - شراء)', val: `${fin.netScrap.toFixed(2)} ج.م`, cls: 'text-amber-600' },
+        { label: 'إجمالي المصروفات التشغيلية', val: `-${fin.totalExpenses.toFixed(2)} ج.م`, cls: 'text-rose-600' },
+        { label: 'السيولة النقدية في الدرج (الخزينة)', val: `${fin.cashDrawer.toFixed(2)} ج.م`, cls: 'text-emerald-600' },
+        { label: 'صافي الربح الإجمالي للمحل', val: `${fin.netBusinessProfit.toFixed(2)} ج.م`, cls: fin.netBusinessProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' },
+      ];
+      document.getElementById('pnlSummaryGrid').innerHTML = cards.map((c) => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <p class="text-xs text-slate-500 font-bold">${c.label}</p>
+          <p class="text-xl font-extrabold mt-1 ${c.cls}">${c.val}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('scrapForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.scrapLogs.unshift({ id: `SCR-${Date.now().toString().slice(-5)}`, date: new Date().toLocaleString('ar-EG'), type: document.getElementById('scrapType').value, item: document.getElementById('scrapItem').value.trim(), party: document.getElementById('scrapParty').value.trim() || 'غير محدد', amount: Number(document.getElementById('scrapAmount').value || 0), note: document.getElementById('scrapNote').value.trim() });
+      e.target.reset(); saveState(true);
+    });
+
+    function renderScrap() {
+      const sales = state.scrapLogs.filter((x) => x.type === 'بيع تخريط').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const buys = state.scrapLogs.filter((x) => x.type === 'شراء تخريط').reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('scrapSalesTotal').textContent = `${sales.toFixed(2)} ج.م`;
+      document.getElementById('scrapBuysTotal').textContent = `${buys.toFixed(2)} ج.م`;
+      document.getElementById('scrapNetTotal').textContent = `${(sales - buys).toFixed(2)} ج.م`;
+
+      document.getElementById('scrapLogsList').innerHTML = state.scrapLogs.map((x) => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs">
+          <div><span class="px-2 py-0.5 rounded font-bold ${x.type === 'بيع تخريط' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${x.type}</span><strong class="text-sm mr-1">${x.item}</strong><p class="text-slate-500 mt-1">${x.date} • الطرف: ${x.party} ${x.note ? `• ${x.note}` : ''}</p></div>
+          <span class="font-extrabold text-sm ${x.type === 'بيع تخريط' ? 'text-emerald-600' : 'text-rose-600'}">${Number(x.amount).toFixed(2)} ج.م</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('saveSocialLinksBtn').addEventListener('click', () => {
+      state.socialSettings = { storeUrl: document.getElementById('socialStoreUrl').value.trim(), whatsapp: document.getElementById('socialWhatsapp').value.trim(), facebook: document.getElementById('socialFacebook').value.trim(), instagram: document.getElementById('socialInstagram').value.trim() };
+      saveState(true); alert('تم حفظ روابط المتجر والسوشيال ميديا.');
+    });
+
+    document.getElementById('shareStoreWhatsappBtn').addEventListener('click', () => {
+      const s = state.socialSettings;
+      const msg = [`*التوامان — المتجر والسوشيال ميديا*`, s.storeUrl ? `المتجر: ${s.storeUrl}` : '', s.facebook ? `فيسبوك: ${s.facebook}` : '', s.instagram ? `إنستغرام: ${s.instagram}` : ''].filter(Boolean).join('\n');
+      const phone = (s.whatsapp || '').replace(/\D/g, '');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    function renderSocial() {
+      const s = state.socialSettings;
+      document.getElementById('socialStoreUrl').value = s.storeUrl || '';
+      document.getElementById('socialWhatsapp').value = s.whatsapp || '';
+      document.getElementById('socialFacebook').value = s.facebook || '';
+      document.getElementById('socialInstagram').value = s.instagram || '';
+
+      const links = [
+        { label: 'فتح المتجر الإلكتروني', url: s.storeUrl, cls: 'bg-blue-600' },
+        { label: 'فتح فيسبوك', url: s.facebook, cls: 'bg-indigo-600' },
+        { label: 'فتح إنستغرام', url: s.instagram, cls: 'bg-pink-600' },
+        { label: 'محادثة واتساب', url: s.whatsapp ? `https://wa.me/${s.whatsapp.replace(/\D/g, '')}` : '', cls: 'bg-green-600' },
+      ].filter((l) => l.url);
+
+      document.getElementById('socialQuickLinksBox').innerHTML = links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl ${l.cls} text-white text-xs font-extrabold text-center">${l.label} ↗</a>`).join('');
+    }
+
+    function renderPos() {
+      const q = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
+      const tier = state.posPriceTier || 'retail';
+      const tierName = priceTierLabels[tier] || 'قطاعي';
+      const matches = state.products.filter((p) => !q || p.name.toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q));
+
+      document.getElementById('posProductsGrid').innerHTML = matches.map((p) => {
+        const unitPrice = getProductPriceByTier(p, tier);
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between gap-2">
+            <div>
+              <p class="text-[11px] text-slate-400">${p.barcode || 'بدون باركود'} • الرصيد: <strong>${getProductStock(p, state.activeBranchId)}</strong></p>
+              <h4 class="font-bold text-sm mt-0.5">${p.name}</h4>
+              <p class="text-[11px] text-blue-600 dark:text-blue-300 font-bold mt-1">فئة: ${tierName}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span class="font-extrabold text-sm text-emerald-600">${unitPrice.toFixed(2)} ج.م</span>
+              <button type="button" onclick="addToCart('${p.id}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">+ إضافة</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cartItemsList').innerHTML = state.cart.length
+        ? state.cart.map((item, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <div class="min-w-0">
+              <p class="font-bold text-xs truncate">${item.name}</p>
+              <p class="text-[11px] text-slate-500">${item.price} × ${item.qty} ${item.tierLabel ? `(${item.tierLabel})` : ''}</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-700 font-bold text-xs">-</button>
+              <span class="text-xs font-bold px-1">${item.qty}</span>
+              <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-700 font-bold text-xs">+</button>
+              <button type="button" onclick="removeCartItem(${idx})" class="text-rose-600 text-xs font-bold px-1">✕</button>
+            </div>
+          </div>
+        `).join('')
+        : `<p class="text-slate-400 text-center py-4 text-xs">السلة فارغة</p>`;
+
+      const total = state.cart.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+      document.getElementById('cartTotalAmount').textContent = `${total.toFixed(2)} ج.م`;
+
+      document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+        btn.className = btn.dataset.pay === state.paymentMethod ? 'pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'pay-method-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800';
+      });
+
+      const qrBox = document.getElementById('paymentQrBox');
+      const qrCanvas = document.getElementById('paymentQrCanvas');
+      qrCanvas.innerHTML = '';
+      if (state.paymentMethod === 'إنستاباي' || state.paymentMethod === 'محفظة إلكترونية') {
+        qrBox.classList.remove('hidden');
+        const acc = state.paymentMethod === 'إنستاباي' ? state.paymentSettings.instapay : state.paymentSettings.wallet;
+        document.getElementById('paymentQrTitle').textContent = `QR للدفع عبر ${state.paymentMethod}`;
+        document.getElementById('paymentQrAccountInfo').textContent = `${acc || 'غير محدد'} | ${total.toFixed(2)} ج.م`;
+        new QRCode(qrCanvas, { text: `${state.paymentMethod}|${acc}|${total.toFixed(2)}`, width: 110, height: 110 });
+      } else qrBox.classList.add('hidden');
+    }
+
+    function addToCart(id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      const tier = state.posPriceTier || 'retail';
+      const unitPrice = getProductPriceByTier(p, tier);
+      const tierLabel = priceTierLabels[tier] || 'قطاعي';
+      const ex = state.cart.find((c) => c.productId === p.id && c.tier === tier);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ productId: p.id, name: p.name, price: unitPrice, tier, tierLabel, qty: 1 });
+      renderPos();
+    }
+
+    function addCustomItemToCart(name, price) { state.cart.push({ productId: `REF-${Date.now()}`, name, price: Number(price), tier: 'retail', tierLabel: 'قطاعي', qty: 1 }); switchTab('pos'); }
+    function changeCartQty(i, d) { if (!state.cart[i]) return; state.cart[i].qty += d; if (state.cart[i].qty <= 0) state.cart.splice(i, 1); renderPos(); }
+    function removeCartItem(i) { state.cart.splice(i, 1); renderPos(); }
+
+    function completeInvoice(mode) {
+      if (!state.cart.length) return alert('السلة فارغة.');
+      const targetBranch = state.activeBranchId === 'ALL' ? (state.branches[0]?.id || 'BR-1') : state.activeBranchId;
+      const total = state.cart.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+      const customerName = document.getElementById('invCustomerName').value.trim() || 'عميل نقدي';
+      const customerPhone = document.getElementById('invCustomerPhone').value.trim();
+      const customerAddress = document.getElementById('invCustomerAddress').value.trim();
+      const notes = document.getElementById('invNotes').value.trim();
+
+      state.cart.forEach((item) => {
+        const prod = state.products.find((p) => p.id === item.productId);
+        if (prod?.stockByBranch) prod.stockByBranch[targetBranch] = Math.max(0, Number(prod.stockByBranch[targetBranch] || 0) - Number(item.qty));
+      });
+      if (customerPhone && !state.customers.some((c) => c.phone === customerPhone)) {
+        state.customers.unshift({ id: `CUST-${Date.now()}`, name: customerName, phone: customerPhone, address: customerAddress });
+      }
+      const inv = { id: `INV-${Date.now().toString().slice(-6)}`, date: new Date().toLocaleString('ar-EG'), branchId: targetBranch, branchName: getBranchName(targetBranch), customerName, customerPhone, customerAddress, notes, paymentMethod: state.paymentMethod, items: [...state.cart], total };
+      state.invoices.unshift(inv); state.cart = [];
+      ['invCustomerName', 'invCustomerPhone', 'invCustomerAddress', 'invNotes'].forEach((id) => (document.getElementById(id).value = ''));
+      saveState(true);
+      if (mode === 'print') openPrintableInvoice(inv); else sendInvoiceOnWhatsapp(inv);
+    }
+
+    function openPrintableInvoice(inv) {
+      const card = document.getElementById('printableInvoiceCard'); card.classList.remove('hidden');
+      document.getElementById('printHeaderTitle').textContent = 'التوامان — إيصال فاتورة';
+      document.getElementById('printInvMeta').textContent = `فاتورة #${inv.id} | ${inv.date} | ${inv.branchName}`;
+      document.getElementById('printInvCustomer').innerHTML = `<p><strong>العميل:</strong> ${inv.customerName}</p>${inv.customerPhone ? `<p><strong>الهاتف:</strong> ${inv.customerPhone}</p>` : ''}${inv.customerAddress ? `<p><strong>العنوان:</strong> ${inv.customerAddress}</p>` : ''}<p><strong>الدفع:</strong> ${inv.paymentMethod}</p>`;
+      document.getElementById('printInvItems').innerHTML = inv.items.map((i) => `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>`).join('');
+      document.getElementById('printInvTotal').textContent = `${inv.total.toFixed(2)} ج.م`;
+      document.getElementById('printInvNotes').textContent = inv.notes ? `ملاحظات: ${inv.notes}` : 'بدون ملاحظات';
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendInvoiceOnWhatsapp(inv) {
+      const lines = [`*فاتورة رقم:* ${inv.id}`, `*العميل:* ${inv.customerName}`, inv.customerAddress ? `*العنوان:* ${inv.customerAddress}` : '', `*الدفع:* ${inv.paymentMethod}`, ...inv.items.map((i) => `- ${i.name} (${i.qty} × ${i.price}) = ${(i.qty * i.price).toFixed(2)} ج.م`), `*الإجمالي:* ${inv.total.toFixed(2)} ج.م`, inv.notes ? `*ملاحظات:* ${inv.notes}` : ''].filter(Boolean);
+      const phone = (inv.customerPhone || '').replace(/\D/g, '');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}` : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function renderInventory() {
+      const locContainer = document.getElementById('newProductLocationInputs');
+      locContainer.innerHTML = state.branches.map((b) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <label class="block text-[11px] font-bold mb-1">${b.name} (${b.type || 'فرع'})</label>
+          <input type="number" min="0" value="0" data-loc-id="${b.id}" class="new-prod-loc-qty w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold" />
+        </div>
+      `).join('');
+
+      document.getElementById('inventoryTableBody').innerHTML = state.products.map((rawP) => {
+        const p = normalizeProduct(rawP);
+        const locBadges = state.branches.map((b) => {
+          const q = Number(p.stockByBranch?.[b.id] || 0);
+          return `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-bold ml-1 mb-1">${b.name}: ${q}</span>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="py-2 px-2"><p class="font-bold">${p.name}</p><p class="text-[11px] text-slate-400">${p.barcode || '-'}</p></td>
+            <td class="py-2 px-2 font-extrabold text-emerald-600">${p.prices.retail.toFixed(2)}</td>
+            <td class="py-2 px-2 font-bold text-blue-600">${p.prices.specialRetail.toFixed(2)}</td>
+            <td class="py-2 px-2 font-bold text-indigo-600">${p.prices.wholesale.toFixed(2)}</td>
+            <td class="py-2 px-2 font-bold text-purple-600">${p.prices.superWholesale.toFixed(2)}</td>
+            <td class="py-2 px-2 font-bold text-rose-600">${p.prices.cost.toFixed(2)}</td>
+            <td class="py-2 px-2"><div class="flex flex-wrap">${locBadges}</div></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStocktake() {
+      const bId = document.getElementById('stocktakeBranchSelect').value;
+      document.getElementById('stocktakeTableBody').innerHTML = state.products.map((p) => {
+        const sys = Number(p.stockByBranch?.[bId] || 0);
+        return `<tr data-prod-id="${p.id}"><td class="py-2 px-2 font-bold">${p.name}</td><td class="py-2 px-2 sys-qty">${sys}</td><td class="py-2 px-2"><input type="number" min="0" value="${sys}" oninput="updateStocktakeDiff(this)" class="actual-qty w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" /></td><td class="py-2 px-2 diff-cell font-bold text-slate-500">0</td></tr>`;
+      }).join('');
+    }
+
+    function updateStocktakeDiff(el) {
+      const row = el.closest('tr'); const diff = Number(el.value || 0) - Number(row.querySelector('.sys-qty').textContent || 0);
+      const cell = row.querySelector('.diff-cell'); cell.textContent = diff > 0 ? `+${diff}` : String(diff);
+      cell.className = `py-2 px-2 diff-cell font-bold ${diff < 0 ? 'text-rose-600' : diff > 0 ? 'text-emerald-600' : 'text-slate-500'}`;
+    }
+
+    function renderShortages() { document.getElementById('shortagesList').innerHTML = state.shortages.map((s) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm"><div><strong>${s.itemName}</strong> (${s.qty}) ${s.note ? `<span class="text-xs text-slate-500">- ${s.note}</span>` : ''}</div><button type="button" onclick="toggleShortage('${s.id}')" class="px-3 py-1 rounded-lg text-xs font-bold ${s.status === 'تم التوفير' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${s.status}</button></div>`).join(''); }
+    function toggleShortage(id) { const s = state.shortages.find((x) => x.id === id); if (s) { s.status = s.status === 'قيد الطلب' ? 'تم التوفير' : 'قيد الطلب'; saveState(true); } }
+
+    function renderPriceRefs() { document.getElementById('priceRefList').innerHTML = state.priceRefs.map((r) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center"><div><p class="font-bold text-sm">${r.itemName}</p><p class="text-xs font-extrabold text-emerald-600">${Number(r.price).toFixed(2)} ج.م</p></div><button type="button" onclick="addCustomItemToCart('${r.itemName.replace(/'/g, "\\'")}', ${Number(r.price)})" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">أضف</button></div>`).join(''); }
+    function renderSuppliers() { document.getElementById('suppliersList').innerHTML = state.suppliers.map((s) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm"><div><strong>${s.name}</strong> <span class="text-xs text-slate-500">(${s.phone || '-'})</span></div><span class="font-extrabold text-rose-600">${Number(s.balance || 0).toFixed(2)} ج.م</span></div>`).join(''); }
+
+    function renderCustomers() {
+      document.getElementById('displayContactsGoogleEmail').textContent = state.emailSettings.contactsGoogleEmail || 'غير محدد';
+      document.getElementById('customersList').innerHTML = state.customers.map((c) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs"><div><p class="font-extrabold text-sm">${c.name}</p><p class="text-slate-500">${c.phone} ${c.address ? `• ${c.address}` : ''}</p></div><a href="https://wa.me/${c.phone.replace(/\D/g, '')}" target="_blank" class="px-3 py-1 rounded-lg bg-green-600 text-white font-bold">واتساب</a></div>`).join('');
+    }
+
+    function renderInvoices() { document.getElementById('invoicesList').innerHTML = state.invoices.map((inv) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs"><div><p class="font-extrabold text-sm">#${inv.id} — ${inv.customerName}</p><p class="text-slate-500">${inv.date} • ${inv.branchName} • ${inv.paymentMethod}</p></div><div class="flex items-center gap-2"><span class="font-extrabold text-emerald-600 text-sm">${Number(inv.total).toFixed(2)} ج.م</span><button type="button" onclick='openPrintableInvoice(${JSON.stringify(inv).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 font-bold">طباعة</button><button type="button" onclick='sendInvoiceOnWhatsapp(${JSON.stringify(inv).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded bg-green-600 text-white font-bold">واتساب</button></div></div>`).join('') || `<p class="text-xs text-slate-400">لا توجد فواتير.</p>`; }
+
+    function renderStaff() {
+      document.getElementById('usersManageList').innerHTML = state.users.map((u) => {
+        const penalty = state.attendanceLogs.filter((l) => l.userId === u.id).reduce((s, l) => s + Number(l.penaltyAmount || 0), 0);
+        const net = Math.max(0, Number(u.salary || 0) - penalty);
+        return `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs"><div><p class="font-extrabold text-sm">${u.fullName} <span class="text-blue-600">(@${u.username})</span></p><p class="text-slate-500">الباسورد: <strong>${u.password}</strong> • الموعد: ${u.shiftStart} • خصم الدقيقة: ${u.penaltyPerMin} ج.م</p><p class="mt-1">الأساسي: <strong>${u.salary} ج.م</strong> | عجز التأخير: <strong class="text-rose-600">${penalty} ج.م</strong> | الصافي: <strong class="text-emerald-600">${net} ج.م</strong></p></div>${u.username !== 'moamen' ? `<button type="button" onclick="deleteUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">حذف</button>` : `<span class="px-2 py-1 rounded bg-amber-500/20 text-amber-600 font-bold">مدير أساسي</span>`}</div>`;
+      }).join('');
+    }
+    function deleteUser(id) { state.users = state.users.filter((u) => u.id !== id); saveState(true); }
+
+    function renderSettings() {
+      document.getElementById('contactsGoogleEmailInput').value = state.emailSettings.contactsGoogleEmail || '';
+      document.getElementById('backupCloudEmailInput').value = state.emailSettings.backupCloudEmail || '';
+      document.getElementById('instapayInfoInput').value = state.paymentSettings.instapay || '';
+      document.getElementById('walletInfoInput').value = state.paymentSettings.wallet || '';
+      document.getElementById('branchesManageList').innerHTML = state.branches.map((b) => `<li class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold flex justify-between"><span>${b.name}</span><span class="text-blue-600">${b.type || 'فرع'}</span></li>`).join('');
+    }
+
+    document.getElementById('exportGoogleCsvBtn').addEventListener('click', () => {
+      if (!state.customers.length) return alert('لا يوجد عملاء.');
+      const csv = 'Name,Given Name,Phone 1 - Type,Phone 1 - Value,Address 1 - Formatted\n' + state.customers.map((c) => `"${c.name}","${c.name}",Mobile,"${c.phone}","${c.address || ''}"`).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `google-contacts-${getTodayDateKey()}.csv`; a.click();
+    });
+
+    document.getElementById('exportVcardBtn').addEventListener('click', () => {
+      if (!state.customers.length) return alert('لا يوجد عملاء.');
+      const vcf = state.customers.map((c) => `BEGIN:VCARD\nVERSION:3.0\nFN:${c.name}\nTEL;TYPE=CELL:${c.phone}\nEND:VCARD`).join('\n');
+      const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `customers-${getTodayDateKey()}.vcf`; a.click();
+    });
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `altawaman-backup-${getTodayDateKey()}.json`; a.click();
+    }
+    document.getElementById('exportBackupBtn').addEventListener('click', downloadJsonBackup);
+    document.getElementById('settingsDownloadBackupBtn').addEventListener('click', downloadJsonBackup);
+
+    document.getElementById('sendBackupToEmailBtn').addEventListener('click', () => {
+      const em = state.emailSettings.backupCloudEmail || document.getElementById('backupCloudEmailInput').value.trim();
+      if (!em) return alert('اكتب إيميل السحابة والنسخ الاحتياطي أولاً.');
+      downloadJsonBackup();
+      window.location.href = `mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(`نسخة احتياطية التوامان - ${getTodayDateKey()}`)}&body=${encodeURIComponent('تم تحميل ملف النسخة الاحتياطية JSON على الجهاز؛ أرفقه في هذه الرسالة لحفظه في السحابة.')}`;
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = { ...structuredClone(defaultState), ...JSON.parse(r.result) }; state.products = state.products.map(normalizeProduct); saveState(false); alert('تمت الاستعادة بنجاح.'); }
+        catch { alert('ملف غير صالح.'); }
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById('menuToggleBtn').addEventListener('click', () => document.getElementById('sidebarNav').classList.toggle('hidden'));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('activeBranchSelect').addEventListener('change', (e) => { state.activeBranchId = e.target.value; saveState(false); });
+    document.getElementById('posPriceTierSelect').addEventListener('change', (e) => { state.posPriceTier = e.target.value; saveState(false); });
+    document.getElementById('stocktakeBranchSelect').addEventListener('change', renderStocktake);
+    document.getElementById('toggleNetworkBtn').addEventListener('click', () => { state.isOnline = !state.isOnline; saveState(false); });
+    document.getElementById('syncBtn').addEventListener('click', () => { state.pendingSync = 0; saveState(false); alert('تمت المزامنة.'); });
+    document.getElementById('themeToggleBtn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+    document.getElementById('posSearchInput').addEventListener('input', renderPos);
+    document.getElementById('clearCartBtn').addEventListener('click', () => { state.cart = []; renderPos(); });
+    document.getElementById('checkoutPrintBtn').addEventListener('click', () => completeInvoice('print'));
+    document.getElementById('checkoutWhatsappBtn').addEventListener('click', () => completeInvoice('whatsapp'));
+    document.getElementById('closePrintPreviewBtn').addEventListener('click', () => document.getElementById('printableInvoiceCard').classList.add('hidden'));
+    document.querySelectorAll('.pay-method-btn').forEach((btn) => btn.addEventListener('click', () => { state.paymentMethod = btn.dataset.pay; renderPos(); }));
+
+    let camStream = null;
+    document.getElementById('posScanCameraBtn').addEventListener('click', async () => {
+      const box = document.getElementById('posCameraBox'); box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && navigator.mediaDevices?.getUserMedia) {
+        try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); document.getElementById('posVideoPreview').srcObject = camStream; } catch {}
+      } else if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+    });
+    document.getElementById('closePosCameraBtn').addEventListener('click', () => { document.getElementById('posCameraBox').classList.add('hidden'); if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; } });
+    document.getElementById('applyBarcodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('manualBarcodeTestInput').value.trim();
+      const p = state.products.find((x) => String(x.barcode || '').trim() === code);
+      if (p) addToCart(p.id); else alert('الباركود غير مسجل.');
+    });
+
+    document.getElementById('addProductForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const retail = Number(document.getElementById('prodRetailPrice').value || 0);
+      const specialRaw = document.getElementById('prodSpecialRetailPrice').value;
+      const wholesaleRaw = document.getElementById('prodWholesalePrice').value;
+      const superWholesaleRaw = document.getElementById('prodSuperWholesalePrice').value;
+      const cost = Number(document.getElementById('prodCostPrice').value || 0);
+
+      const stockByBranch = {};
+      document.querySelectorAll('.new-prod-loc-qty').forEach((inp) => {
+        stockByBranch[inp.dataset.locId] = Number(inp.value || 0);
+      });
+
+      state.products.unshift({
+        id: `P-${Date.now()}`,
+        barcode: document.getElementById('prodBarcode').value.trim(),
+        name: document.getElementById('prodName').value.trim(),
+        prices: {
+          retail,
+          specialRetail: specialRaw !== '' ? Number(specialRaw) : Number((retail * 0.95).toFixed(2)),
+          wholesale: wholesaleRaw !== '' ? Number(wholesaleRaw) : Number((retail * 0.88).toFixed(2)),
+          superWholesale: superWholesaleRaw !== '' ? Number(superWholesaleRaw) : Number((retail * 0.82).toFixed(2)),
+          cost,
+        },
+        stockByBranch,
+      });
+      e.target.reset();
+      saveState(true);
+    });
+
+    document.getElementById('applyStocktakeBtn').addEventListener('click', () => {
+      if (!isAdmin()) return;
+      const bId = document.getElementById('stocktakeBranchSelect').value;
+      document.querySelectorAll('#stocktakeTableBody tr').forEach((row) => {
+        const p = state.products.find((x) => x.id === row.dataset.prodId);
+        if (p) { if (!p.stockByBranch) p.stockByBranch = {}; p.stockByBranch[bId] = Number(row.querySelector('.actual-qty').value || 0); }
+      });
+      saveState(true); alert(`تم اعتماد جرد ${getBranchName(bId)}.`);
+    });
+
+    document.getElementById('shortageForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.shortages.unshift({ id: `SH-${Date.now()}`, itemName: document.getElementById('shortageItemName').value.trim(), qty: Number(document.getElementById('shortageQty').value || 1), note: document.getElementById('shortageNote').value.trim(), status: 'قيد الطلب' });
+      e.target.reset(); saveState(true);
+    });
+
+    document.getElementById('priceRefForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.priceRefs.unshift({ id: `PR-${Date.now()}`, itemName: document.getElementById('refItemName').value.trim(), price: Number(document.getElementById('refItemPrice').value || 0) });
+      e.target.reset(); saveState(true);
+    });
+
+    document.getElementById('supplierForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.suppliers.unshift({ id: `SUP-${Date.now()}`, name: document.getElementById('supName').value.trim(), phone: document.getElementById('supPhone').value.trim(), balance: Number(document.getElementById('supBalance').value || 0) });
+      e.target.reset(); saveState(true);
+    });
+
+    document.getElementById('customerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.customers.unshift({ id: `CUST-${Date.now()}`, name: document.getElementById('custName').value.trim(), phone: document.getElementById('custPhone').value.trim(), address: document.getElementById('custAddress').value.trim() });
+      e.target.reset(); saveState(true);
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', (e) => {
+      e.preventDefault(); if (!isAdmin()) return;
+      const username = document.getElementById('newUserUsername').value.trim();
+      if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) return alert('اسم المستخدم موجود.');
+      state.users.push({ id: `U-${Date.now()}`, fullName: document.getElementById('newUserFullName').value.trim(), username, password: document.getElementById('newUserPassword').value.trim(), role: document.getElementById('newUserRole').value, salary: Number(document.getElementById('newUserSalary').value || 0), shiftStart: document.getElementById('newUserShiftStart').value || '09:00', penaltyPerMin: Number(document.getElementById('newUserPenaltyPerMin').value || 0) });
+      e.target.reset(); saveState(true);
+    });
+
+    document.getElementById('saveEmailsSettingsBtn').addEventListener('click', () => {
+      state.emailSettings.contactsGoogleEmail = document.getElementById('contactsGoogleEmailInput').value.trim();
+      state.emailSettings.backupCloudEmail = document.getElementById('backupCloudEmailInput').value.trim();
+      saveState(true); alert('تم حفظ الإيميلات.');
+    });
+
+    document.getElementById('addBranchBtn').addEventListener('click', () => {
+      const name = document.getElementById('newBranchNameInput').value.trim(); if (!name) return;
+      const type = document.getElementById('newLocationTypeSelect').value || 'فرع';
+      const id = `${type === 'مخزن' ? 'WH' : 'BR'}-${state.branches.length + 1}`;
+      state.branches.push({ id, name, type });
+      state.products.forEach((p) => { if (!p.stockByBranch) p.stockByBranch = {}; p.stockByBranch[id] = 0; });
+      document.getElementById('newBranchNameInput').value = ''; saveState(true);
+    });
+
+    document.getElementById('savePaymentSettingsBtn').addEventListener('click', () => {
+      state.paymentSettings.instapay = document.getElementById('instapayInfoInput').value.trim();
+      state.paymentSettings.wallet = document.getElementById('walletInfoInput').value.trim();
+      saveState(true); alert('تم حفظ بيانات QR.');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
